@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Font Randomizer</title>
+    <style>
+        :root {
+            /* Exact colors based on the reference image */
+            --bg-color: #EEF2E6;
+            /* Light Sage/Grey */
+            --ink-color: #1A1A1A;
+            /* Near Black */
+            --border-width: 1.5px;
+            --radius-pill: 50px;
+            --radius-card: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            height: auto;
+            overflow: hidden;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--ink-color);
+            /* Monospace stack to mimic "Aeonik Fono" */
+            font-family: "Arial Black", "Arial Bold", Gadget, sans-serif;
+            margin: 0;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            height: auto;
+            /* Allow body to shrink to content */
+            min-height: 100px;
+            user-select: none;
+            cursor: default;
+            overflow: hidden;
+            zoom: 0.7;
+        }
+
+        /* --- HEADER --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2px;
+        }
+
+        h1 {
+            font-size: 20px;
+            font-weight: 400;
+            /* Regular weight looks more technical */
+            margin: 0;
+            letter-spacing: -0.5px;
+        }
+
+        /* Hamburger Icon (Visual Decoration) - REMOVED */
+
+
+        /* --- STATUS PILL (Top Bar) --- */
+        /* Mimics the "19.0°C" oval in the image */
+        .status-pill {
+            border: var(--border-width) solid var(--ink-color);
+            border-radius: var(--radius-pill);
+            padding: 4px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .status-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            font-weight: bold;
+            opacity: 0.6;
+        }
+
+        #status {
+            font-size: 13px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        /* --- CONTROL CARD (Main Box) --- */
+        /* Mimics the "Radiators" / "Panels" boxes */
+        .card {
+            border: var(--border-width) solid var(--ink-color);
+            border-radius: var(--radius-card);
+            padding: 10px;
+            flex-grow: 0;
+            /* Fills available space */
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .label-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .label-title {
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .label-sub {
+            font-size: 10px;
+            margin-top: 4px;
+            opacity: 0.7;
+        }
+
+        /* --- CUSTOM TOGGLE SWITCH --- */
+        /* High-contrast toggle matching the image style */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 28px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: transparent;
+            border: var(--border-width) solid var(--ink-color);
+            border-radius: 30px;
+            transition: .2s;
+        }
+
+        /* The Knob */
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: var(--ink-color);
+            border-radius: 50%;
+            transition: .2s;
+        }
+
+        /* Active State (Inverted colors like E-Ink) */
+        input:checked+.slider {
+            background-color: var(--ink-color);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(24px);
+            background-color: var(--bg-color);
+            /* Dot turns light sage */
+        }
+
+        /* --- ACTION BUTTON --- */
+        button#btnRandom {
+            background: transparent;
+            color: var(--ink-color);
+            border: var(--border-width) solid var(--ink-color);
+            border-radius: 12px;
+            padding: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 5px;
+            /* Push to bottom of card */
+            box-shadow: 3px 3px 0px var(--ink-color);
+            /* Hard retro shadow */
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        button#btnRandom:hover {
+            transform: translate(1px, 1px);
+            box-shadow: 2px 2px 0px var(--ink-color);
+            background-color: rgba(255, 255, 255, 0.4);
+        }
+
+        button#btnRandom:active {
+            transform: translate(3px, 3px);
+            box-shadow: none;
+            background-color: var(--ink-color);
+            color: var(--bg-color);
+        }
+
+        /* --- STYLE SELECT DROPDOWN --- */
+        .style-select {
+            background: transparent;
+            border: var(--border-width) solid var(--ink-color);
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: var(--ink-color);
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .style-select:focus {
+            outline: none;
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Type Roulette</h1>
+        <!-- Menu icon removed -->
+    </header>
+
+    <div class="status-pill">
+        <span class="status-label">System</span>
+        <span id="status">Ready</span>
+    </div>
+
+    <div class="card">
+
+        <div class="row">
+            <div class="label-group">
+                <span class="label-title">Style Lock</span>
+                <span class="label-sub">Allow Bold/Italic Mix</span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="label-sub" style="margin: 0;">OFF</span>
+                <label class="switch">
+                    <input type="checkbox" id="chkStyleLock">
+                    <span class="slider"></span>
+                </label>
+                <span class="label-sub" style="margin: 0; font-weight: bold;">ON</span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="label-group">
+                <span class="label-title">Font Style</span>
+                <span class="label-sub">Limit to Category</span>
+            </div>
+            <select id="fontCategory" class="style-select">
+                <option value="all">All</option>
+                <option value="serif">Serif</option>
+                <option value="sans">Sans Serif</option>
+                <option value="slab">Slab Serif</option>
+                <option value="script">Script</option>
+                <option value="mono">Monospace</option>
+                <option value="hand">Handwritten</option>
+            </select>
+        </div>
+
+        <div class="row">
+            <div class="label-group">
+                <span class="label-title">Width</span>
+                <span class="label-sub">Cond / Norm / Wide</span>
+            </div>
+            <select id="fontWidth" class="style-select">
+                <option value="all">All</option>
+                <option value="condensed">Condensed</option>
+                <option value="normal">Normal</option>
+                <option value="extended">Extended</option>
+            </select>
+        </div>
+
+        <div class="row">
+            <div class="label-group">
+                <span class="label-title">Capacity</span>
+                <span class="label-sub" id="fontStats">-- / -- Fonts</span>
+            </div>
+            <div id="statsIndicator" style="font-size: 14px; font-weight: bold;">⟳</div>
+        </div>
+
+        <button id="btnRandom">Execute</button>
+
+        <div id="disclaimer"
+            style="margin-top: 8px; font-size: 9px; opacity: 0.6; text-align: center; line-height: 1.2;">
+            Note: Font classification is based on naming keywords. Some fonts may be miscategorized.
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+
+</html>
